@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Game</title>
+
+<style>
+    body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column; /* stack items vertically */
+    justify-content: center; /* center vertically */
+    align-items: center;     /* center horizontally */
+    color: #fff;
+}
+
+
+    .container {
+    width: 40%;       /* 80% of screen width */
+    max-width: 1000px; /* limit to 700px on large screens */
+    background: rgba(0,0,0,0.25);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+    animation: fadeIn 1s ease;
+}
+
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 20px;
+        margin: 10px 0;
+        border: none;
+        border-radius: 30px;
+        font-size: 20px;
+        cursor: pointer;
+        background: #ffce54;
+        color: #333;
+      
+    }
+
+    .btn:hover {
+        background: #f6bb42;
+        transform: scale(1.05);
+    }
+
+    .option {
+        background: #48cfad;
+    }
+
+    .option:hover {
+        background: #37bc9b;
+    }
+
+    .timer {
+        text-align: center;
+        font-size: 26px;
+        margin-bottom: 10px;
+        animation: pulse 1s infinite;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+
+    #topicTitle {
+    animation: slideDown 0.6s ease;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+#cancelBtn {
+    width: 100%;
+    background: #e74c3c;
+    color: #fff;
+    margin-top: 15px;
+}
+
+#cancelBtn:hover {
+    background: #c0392b;
+    transform: scale(1.05);
+}
+#feedback {
+    text-align: center;
+    font-size: 30px; /* increase font size */
+    margin-top: 10px;
+    font-weight: bold; /* optional: make it bold */
+    text-shadow: 0 0 5px rgba(0,0,0,0.5); /* optional: make it pop */
+}
+#statusBoard {
+    font-size: 30px;      /* Increase size (you can change to 30px or 32px) */
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #ffeb3b;       /* Optional: make it more attractive */
+    text-shadow: 0 0 8px rgba(0,0,0,0.6);
+}
+
+.logo-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px; /* space between logo and text */
+}
+   #mainTitle {
+        display: flex;
+        align-items: center; /* Vertically center images and text */
+        justify-content: space-between; /* Flag left, logo right */
+        font-family: "Times New Roman", serif;
+        font-size: 24px;
+        text-align: center;
+        line-height: 1.5;
+        margin: 20px;
+    }
+
+    #mainTitle .text-block {
+        flex: 1;
+        margin: 0 20px;
+    }
+
+    #mainTitle img {
+        max-height: 120px; /* Bigger images */
+        width: auto;
+    }
+
+    #mainTitle h1 {
+        margin: 0;
+        font-size: 28px; /* Main heading font size */
+    }
+
+    /* Optional: make the four lines more visually distinct */
+    #mainTitle .line {
+        display: block;
+        margin: 5px 0;
+    }
+
+</style>
+</head>
+
+<body>
+   <h1 id="mainTitle">
+    <img src="myanmarflag.gif" alt="Flag">
+    
+    <span class="text-block">
+        <span class="line">သိပ္ပံနှင့်နည်းပညာဝန်ကြီးဌာန</span>
+        <span class="line">အဆင့်မြင့်သိပ္ပံနှင့်နည်းပညာဦးစီးဌာန</span>
+        <span class="line">ကွန်ပျူတာတက္ကသိုလ်(မုံရွာ)</span>
+        <span class="line">(၇၉)နှစ်မြောက်ပြည်ထောင်စု‌နေ့အထိမ်းအမှတ် ကွန်ပျူတာဉာဏ်စမ်းပဟေဠိ</span>
+    </span>
+
+    <img src="Logo.png" alt="Logo">
+</h1>
+
+<div class="container">
+
+    <!-- Category Screen -->
+    <div id="categoryScreen">
+        <h2>မေးခွန်းအမျိုးအစား‌ရွေးမည်</h2>
+        <button class="btn" onclick="startGame('general')">မြန်မာ့သမိုင်း</button>
+        <button class="btn" onclick="startGame('science')">မြန်မာ့ပထဝီဝင်</button>
+        <button class="btn" onclick="startGame('computer')">အထွေထွေဗဟုသုတ</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="hidden">
+        <div style="text-align:center; font-size:18px; margin-bottom:8px;">
+            <div id="topicTitle" 
+     style="
+        text-align:center;
+        font-size:22px;
+        font-weight:bold;
+        margin-bottom:10px;
+        letter-spacing:1px;
+        color:#ffeb3b;">
+</div>
+
+    <div id="statusBoard">မေးခွန်း 1 / 5</div>
+</div>
+
+        <div class="timer">⏱ အချိန်: <span id="time">30</span>s</div>
+        <h2 id="question"></h2>
+        <button class="btn option" onclick="checkAnswer(0)" id="opt0"></button>
+        <button class="btn option" onclick="checkAnswer(1)" id="opt1"></button>
+        <button class="btn option" onclick="checkAnswer(2)" id="opt2"></button>
+        <div id="feedback" style="text-align:center; font-size:18px; margin-top:10px;"></div>
+
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultScreen" class="hidden">
+        <h2>သင်၏ရမှတ်</h2>
+        <h2 id="scoreText"></h2>
+        <button class="btn" onclick="playAgain()">ပြန်စမည်</button>
+        <button class="btn" onclick="goCategory()">အမျိုးအစားအသစ်ရွေးမည်</button>
+    </div>
+
+    <!-- Cancel button always visible -->
+<!-- Always in container, but visibility controlled -->
+<button class="btn hidden" id="cancelBtn" onclick="cancelGame()">❌ ဂိမ်းမှထွက်မည်</button>
+
+
+
+</div>
+
+<!-- Sound -->
+<audio id="tickSound" loop>
+    <source src="sound.mp3">
+</audio>
+
+<!-- Correct answer sound -->
+<audio id="correctSound" preload="auto">
+   <source src="correct.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Wrong answer sound -->
+<audio id="wrongSound" preload="auto">
+   <source src="wrong.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    let answered = false;
+    let timeUp = false;
+
+
+const questions = {
+    general: [
+       {
+        q: "မြန်မာ့လွတ်လပ်ရေးကြေငြာစာတမ်းတွင် အပိုဒ်ရေ မည်မျှပါရှိသနည်း။",
+        o: ["၅", "၆", "၇"],
+        a: 1
+    },
+     {
+        q: "ဝိုင်အမ်ဘီအေအသင်းကိုမည်သည့်ခုနှစ်တွင်စတင်ဖွဲ့စည်းခဲ့သနည်း။",
+        o: ["၁၉၀၅", "၁၉၀၆", "၁၉၀၇"],
+        a: 1
+    },
+    {
+        q: "ပထမဆုံးသောအမျိုးသားကောလိပ်ကျောင်းကိုမည်သည့်နေ့ရက်တွင်ဖွင့်လှစ်ခဲ့သနည်း။",
+        o: ["၁၉၂၁ခုနှစ်သြဂုတ်၂၀", "၁၉၂၁ခုနှစ်စက်တင်ဘာ၂၀", "၁၉၂၁ခုနှစ်အောက်တိုဘာ၂၀"],
+        a: 0
+    },
+
+     {
+        q: "တို့ဗမာအစည်းအရုံးကို ရန်ကုန်မြို့ မည်သည့်အရပ်တွင်တည်ထောင်ခဲ့သနည်း၊။",
+        o: ["ဗဟန်း", "စမ်းချောင်း", "ကမာရွတ်"],
+        a: 0
+    },
+    {
+        q: "ကုန်းဘောင်မင်းဆက်၏ခြောက်ဆက်မြောက်မင်းကိုဖော်ပြပါ။ ",
+        o: ["ဗဒုံမင်း", "ဆင်ဖြူရှင်", "ဘကြီးတော်"],
+        a: 0
+    },
+    {
+        q: "ကုန်းဘောင်ခေတ် ရခိုင်ပြည်နယ်ကိုသိမ်းပိုက်နိုင်ခဲ့သူမှာ မည်သူနည်း။",
+        o: ["အလောင်းဘုရား", "ကနောင်မင်းသား", "အိမ်ရှေ့မင်းသားဦးပေါ်"],
+        a: 2
+    },
+    {
+        q: "ဂျပန်ဝင်ရောက်လာ၍ဆုတ်ခွာပြီး အင်္ဂလိပ်တို့သည် အိန္ဒိယနိုင်ငံ မည်သည့်မြို့ကို မြို့တော်အဖြစ် သတ်မှတ်ခဲ့သနည်း။",
+        o: ["ကာလကတ္တား", "နယူးဒေလီ", "ဆင်းမလား"],
+        a: 2
+    },
+    {
+        q: "ငရဲခွေးကြီးလွတ်နေပြီဆောင်းပါးကို မည်သည့်ခုနှစ်တွင်ရေးခဲ့သနည်း၊",
+        o: ["၁၉၃၆", "၁၉၃၇", "၁၉၃၈"],
+        a: 0
+    }, 
+    {
+        q: "ကျန်စစ်သားသည် ထီးနန်းကို မည်မျှစိုးစံခဲ့သနည်း။",
+        o: ["၁၈နှစ်", "၂၀နှစ်", "၂၈နှစ်"],
+        a: 2
+    },
+     {
+        q: "တို့ဗမာအစည်းအရုံး၏ ပထမအကြိမ် သခင်ကွန်ဖရင့်ကို မည်သည့်မြို့တွင် ကျင်းပခဲ့သနည်း။",
+        o: ["ရန်ကုန်", "မန္တလေး", "ရေနံချောင်း"],
+        a: 2
+    },
+    {
+        q: "တောင်ငူမင်းဆက်ကို တည်ထောင်ခဲ့သောမင်းမှာ မည်သူနည်း။",
+        o: ["မင်းကြီးညို", "တပင်‌ရွှေထီး", "ဘုရင့်နောင်"],
+        a: 0
+    },
+    {
+        q: "ဗူးဘုရားကို မည်သည့်မင်းက တည်ထားခဲ့သနည်း။",
+        o: ["အနော်ရထာ", "ကျန်စစ်သား", "ပျူစောထီး"],
+        a: 2
+    },
+    {
+        q: "ဗိုလ်ချုပ်အောင်ဆန်းသည် Burma and Buddhism ဆောင်းပါးကို မည်သည့်မဂ္ဂဇင်းတွင် ရေးသားခဲ့သနည်း။",
+        o: ["အိုးဝေ", "နဂါးနီ", "ဂန္ဓလောက"],
+        a: 2
+    },
+     {
+        q: "အောင်ဆန်းအက်တလီစာချုပ်တွင် ဗိုလ်ချုပ်အောင်ဆန်းနှင့်မည်သူတို့လက်မှတ်ရေးထိုးခဲ့ သနည်း။ ",
+        o: ["ကလီမင့်အက်တလီ", "သောမတ်အက်တလီ", "ဆမစ်အက်တလီ"],
+        a: 0
+    },
+    {
+        q: "ပင်လုံစာချုပ်ကို နံနက်မည်သည့်အချိန်တွင်ချုပ်ဆိုခဲ့သနည်း။",
+        o: ["၉နာရီ", "၉နာရီခွဲ","၁၀နာရီ"],
+        a: 2
+    },
+     {
+        q: "ပြည်ထောင်စုနေ့သဘင်ကို ပင်လုံမြို့၌မည်မျှကြာအောင်ကျင်းပခဲ့သနည်း။",
+        o: ["၂နှစ်", "၃နှစ်","၅နှစ်"],
+        a: 0
+    },
+     {
+        q: "ပင်လုံစာချုပ်တွင် လက်မှတ်ရေးထိုးခဲ့သောမြို့မဘွဲ့ခံပုဂ္ဂိုလ်ကိုရွေးပါ။",
+        o: ["ဦးသိန်းကြွယ်", "ဦးသန်းကြွယ်","ဦးသန်းရင်"],
+        a: 1
+    },
+   
+     {
+        q: "၁၉၄၆ ခုနှစ်တွင် ဖဆပလညီလာခံကြီးကိုမည်သည့်နေရာတွင် ကျင်းပခဲ့သနည်း။",
+        o: ["ရွှေတိဂုံကုန်းတော်အလယ်ပစ္စယံ", "ကောင်းမှုတော်ဘုရား","ဆူးလေဘုရား"],
+        a: 0
+    },
+     {
+        q: "မြန်မာ့လွတ်လပ်ရေးအတွက်ချုပ်ဆိုသောပထမဆုံးစာချုပ်ကိုရွေးပါ။",
+        o: ["ပင်လုံစာချုပ်", "အောင်ဆန်းအက်တလီစာချုပ်","နုအက်တလီစာချုပ်"],
+        a: 1
+    },
+      {
+        q: "အောင်ဆန်းအက်တလီစာချုပ်ကိုမည်သည့်နေရာတွင်ချုပ်ဆိုခဲ့သနည်း။",
+        o: ["ရန်ကုန်မြို့", "မန္တလေးမြို့","လန်ဒန်မြို့"],
+        a: 2
+    },
+     {
+        q: "နုအက်တလီစာချုပ်ကိုမည်သည့်နေရာတွင်ချုပ်ဆိုခဲ့သနည်း။",
+        o: ["လန်ဒန်မြို့", "ပဲရစ်မြို့","ရန်ကုန်မြို့"],
+        a: 0
+    },
+     {
+        q: "ပင်လုံစာချုပ်တွင် အဓိက အချက်မည်မျှပါရှိသနည်း။",
+        o: ["၈", "၉","၁၀"],
+        a: 1
+    },
+    {
+        q: "ပင်လုံညီလာခံတွင် တက်ရောက်သော တောင်တန်းဒေသမင်းကြီး၏အမည်ကို ဖော်ပြပါ။",
+        o: ["မစ္စတာ လက်ဝဒ်ချ်", "မစ္စတာ စတီဗင်ဆင်","မစ္စတာ အက်ဝေါ့ဒ်"],
+        a: 1
+    },
+     {
+        q: "ပင်လုံစာချုပ်တွင် ကချင်ကော်မတီမှ တိုင်းရင်းသားမည်မျှလက်မှတ်ရေးထိုးခဲ့သနည်း။",
+        o: ["၆", "၇","၈"],
+        a: 0
+    },
+     {
+        q: "ဗမာ့လွတ်လပ်ရေးတပ်မတော်ကို မည့်သည်နေရာတွင်စတင်ဖွဲ့စည်းခဲ့သနည်း။",
+        o: ["ရန်ကုန်", "ဘန်ကောက်","ဟိုင်နန်"],
+        a: 1
+    },
+     {
+        q: "ပင်လုံစာချုပ်တွင် လက်မှတ်ရေးထိုးခဲ့သော ညောင်ရွှေစော်ဘွား၏ အမည်ကိုဖော်ပြပါ။",
+        o: ["စပ်ခွန်ပန်းစိန်", "စပ်ရွှေသိုက်","စပ်ဟုန်ဖ"],
+        a: 1
+    },
+    ],
+    science: [
+        {
+        q: "တိုင်းရင်းသားလူမျိုးများဖွံ့ဖြိုးရေးသိပ္ပံကျောင်းကို မည်သည့်နေရာတွင်စတင်ဖွင့်လှစ်ခဲ့သနည်း။",
+        o: ["ရန်ကုန်တိုင်းဒေသကြီး", "မန္တလေးတိုင်းဒေသကြီး", "စစ်ကိုင်းတိုင်းဒေသကြီး"],
+        a: 2
+    },
+        {
+        q: "စစ်ကိုင်းတိုင်းဒေသကြီး၏အကျယ်အဝန်းစတုရန်းမိုင်ကိုဖော်ပြပါ။",
+        o: ["၃၆၁၈၉.၅", "၃၆၁၇၉.၅", "၃၆၁၉၇.၅"],
+        a: 1
+    },
+    {
+        q: "စစ်ကိုင်းတိုင်းဒေသကြီး ခန္တီးမြို့မှ မည်သည့်တွင်းထွက်ပစ္စည်း ထွက်သနည်း။",
+        o: ["ရွှေ", "ကျောက်စိမ်း", "ကျောက်မီးသွေး"],
+        a: 1
+    },
+    {
+        q: "ချင်းတွင်းမြစ်တွင် ပထမဆုံးတည်ဆောက်ခဲ့သော တံတားကိုရွေးပါ၊",
+        o: ["ဆင်ဖြူရှင်တံတား(ချောင်းဦး)", "ချင်းတွင်းတံတား(မုံရွာ)", "ချင်းတွင်းတံတား(ခန္တီး)"],
+        a: 0
+    },
+    {
+        q: "စစ်ကိုင်းတိုင်းဒေသကြီးအတွင်းရှိ ဖလံဂုဏ်ရွာသည် မည်သူ၏ဇာတိဖြစ်သနည်း။",
+        o: ["စုဖုရားလတ်", "ကနောင်မင်းသား", "နန်းမတော်မယ်နု"],
+        a: 2
+    },
+    {
+        q: "စစ်ကိုင်းတိုင်းအတွင်းရှိ မြန်မာနိုင်ငံ၏အကြီးဆုံးရွှေထွက်ရာဒေသကို ဖော်ပြပါ။",
+        o: ["ကျောက်ပုထိုး", "ရေနံသာ", "ပန်းသာ"],
+        a: 0
+    },
+    {
+        q: "ဇွဲကပင်တောင်သည် ပင်လယ်ရေမျက်နှာပြင်အထက် အမြင့်ပေမည်မျှရှိသနည်း။",
+        o: ["၂၃၇၀", "၂၃၇၁", "၂၃၇၂"],
+        a: 1
+    },
+     {
+        q: "ဟိုက်ပါ‌‌‌‌ရေတံခွန်သည် မည်သည့်ချောင်းပေါ်တွင် တည်ရှိသနည်း။",
+        o: ["နမ့်ခန်", "နမ့်ဆန်", "နမ့်ပန်"],
+        a: 2
+    },
+    {
+        q: "မြိတ်ကျွန်းစုတွင် အကြီးဆုံးကျွန်းကို ရွေးပါ။",
+        o: ["ကတန်ကျွန်း", "မလိကျွန်း", "ကက်သရင်းကျွန်း"],
+        a: 0
+    },
+     {
+        q: "ကယားပြည်နယ်၏ အမြင့်ဆုံးတောင်ကို ရွေးပါ။",
+        o: ["နတ်တောင်", "မြွေတောင်", "ကံ့ကူတောင်"],
+        a: 0
+    },
+    {
+        q: "ဧရိယာအနည်းဆုံးတိုင်းဒေသကြီးကို ရွေးပါ။",
+        o: ["တနင်္သာရီတိုင်း‌ဒေသကြီး", "ပဲခူးတိုင်းဒေသကြီး", "ရန်ကုန်တိုင်းဒေသကြီး"],
+        a: 2
+    },
+    {
+        q: "ချင်းတွင်းမြစ်သည် ဧရာဝတီမြစ်သို့ မည်သည့်မြို့အနီးတွင် စီးဝင်သနည်း။",
+        o: ["ပခုက္ကူ", "မြင်းခြံ","သာစည်"],
+        a: 1
+    },
+    {
+        q: "မြန်မာနိုင်ငံ၏ကမ်းရိုးတန်းအရှည်မိုင်ကို ဖော်ပြပါ။",
+        o: ["၁၃၇၅မိုင်", "၁၃၇၈မိုင်", "၁၃၈၅မိုင်"],
+        a: 2
+    },
+    {
+        q: "ပဲခူး-စစ်တောင်းတူးမြောင်း၏အရှည်မှာ မည်မျှနည်း။",
+        o: ["၃၆မိုင်", "၃၈မိုင်", "၄၈မိုင်"],
+        a: 1
+    },
+    {
+        q: "အင်းတော်ကြီးတောရိုင်းတိရစ္ဆာန်ဘေးမဲ့တော တည်ထောင်ခဲ့သော ခုနှစ်ကို ရွေးပါ။",
+        o: ["၁၉၉၈", "၁၉၉၉", "၂၀၀၀"],
+        a: 1
+    },
+    {
+        q: "‌‌ရဲရွာတာတမံကို မည်သည့်ခုနှစ်တွင် စတင်ဖွင့်လှစ်ခဲ့သနည်း။",
+        o: ["၂၀၀၈", "၂၀၀၉", "၂၀၁၀"],
+        a: 2
+    },
+    {
+        q: "‌‌စစ်သူကြီးမဟာဗန္ဓုလ၏ မွေးရပ်ဇာတိမှာ ဘုတလင်မြို့နယ် မည်သည့်ရွာဖြစ်သနည်း။",
+        o: ["ဒီပဲယင်း", "ငပယင်း", "နတ်ရွာ"],
+        a: 1
+    },
+    {
+        q: "မြန်မာနိုင်ငံတွင် မီးပြတိုက် မည်မျှရှိသနည်း။",
+        o: ["၇", "၈", "၉"],
+        a: 1
+    },
+    {
+        q: "ဦးပိန်တံတားစတင်တည်ဆောက်စဉ်က တိုင်လုံးရေ မည်မျှရှိသနည်း။",
+        o: ["၁၀၈၆", "၁၀၈၇", "၁၀၈၈"],
+        a: 0
+    },
+    {
+        q: "ပြည်တွင်းလေကြောင်းသယ်ယူပို့ဆောင်‌ရေးလုပ်ငန်းကို မည်သည့်ခုနှစ်တွင် စတင်ခဲ့သနည်း၊။",
+        o: ["၁၉၂၄", "၁၉၃၄", "၁၉၄၄"],
+        a: 1
+    },
+    {
+        q: "၁၉၀၀ ပြည့်နှစ်အထိ မြန်မာနိုင်ငံနိုင်ငံခြားပို့ကုန်၏ ငါးပုံတစ်ပုံမှာ မည်သည့်အရာဖြစ်သနည်း။",
+        o: ["ဝါ", "သစ်သား", "ရေနံ"],
+        a: 1
+    },
+    {
+        q: "ဟန်လင်းမြို့ဟောင်းတွင် တံခါးမည်မျှရှိသည်ဟု အဆိုရှိသနည်း။",
+        o: ["၁၄", "၂၄", "၂၅"],
+        a: 1
+    },
+    {
+        q: "ပင်လုံမြို့သည် ရှမ်းပြည်နယ်၏ မည်သည့်အပိုင်းတွင် တည်ရှိသနည်း။",
+        o: ["အရှေ့ပိုင်း", "မြောက်ပိုင်း", "တောင်ပိုင်း"],
+        a: 2
+    },
+     {
+        q: "ပင်လုံမြို့သည်မည်သည့်မြို့နယ်တွင်တည်ရှိသနည်း။",
+        o: ["တောင်ကြီး", "ကလော", "လွိုင်လင်"],
+        a: 2
+    },
+     {
+        q: "ပင်လုံကျောက်တိုင်သည် ပင်လုံမြို့၏ မည်သည့်အရပ်တွင် တည်ရှိသနည်း။",
+        o: ["အရှေ့တောင်", "အရှေ့မြောက်", "အနောက်တောင်"],
+        a: 2
+    },
+    ],
+    computer: [
+       {
+        q: "ပုဂံကို ယူနက်စကိုကမ္ဘာ့အမွေအနှစ်အဖြစ် ၂၀၁၉ ခုနှစ်မည်သည့်လတွင် သတ်မှတ်ခဲ့သနည်း။",
+        o: ["ဇွန်", "ဇူလိုင်", "သြဂုတ်"],
+        a: 1
+    },
+    {
+        q: "ဗိုလ်ချုပ်အောင်ဆန်းတွင်မွေးချင်းမည်မျှရှိသနည်း။",
+        o: ["၇ယောက်", "၈ယောက်", "၉ယောက်"],
+        a: 2
+    },
+     {
+        q: "မုံရွာမြို့နယ်ဖွား ရဲဘော်သုံးကျိပ်ဝင်တစ်ဦးမှာ မည်သူနည်း၊",
+        o: ["ဗိုလ်ဇေယျ", "ဗိုလ်အောင်ကျော်", "ဗိုလ်သူရိန်"],
+        a: 0
+    },
+    {
+        q: "သူရိယမဂ္ဂဇင်းတွင် ရေးသားခဲ့သော ဗိုလ်ချုပ်အောင်ဆန်း၏ ကလောင်အမည်ကိုရွေးပါ။",
+        o: ["အညာသားကလေး", "တေဇ", "မောင်ထိန်"],
+        a: 0
+    },
+     {
+        q: "မွန်အမျိုးသားနေ့ကိုမည်သည့်ရက်တွင်ကျင်းပသနည်း။",
+        o: ["ပြာသိုလဆန်း၁ရက်", "ပြာသိုလပြည့်ကျော်၁ရက်", "တပို့တွဲလပြည့်ကျော်၁ရက်"],
+        a: 2
+    },
+    {
+        q: "ထန်တလန်မြို့၏ မူလအမည်ကို မြန်မာလိုပြန်ဆိုလျှင် မည်သည်ဖြစ်သနည်း။",
+        o: ["တောင်ထိပ်ဖျား", "သင်္ချိုင်းကုန်း", "တိမ်တိုက်"],
+        a: 1
+    },
+     {
+        q: "ချင်းအမျိုးသားနေ့ကို ဖော်ပြပါ။",
+        o: ["ဇန်နဝါရီ၂၀ရက်", "ဖေဖော်ဝါရီ၂၀ရက်", "မတ်လ၂၀ရက်"],
+        a: 1
+    },
+    {
+        q: "သီပေါမင်း၏ ငယ်နာမည်ကို ဖော်ပြပါ။",
+        o: ["မောင်အေး", "မောင်‌‌‌ရေချမ်း", "မောင်ရေစက်"],
+        a: 2
+    },
+     {
+        q: "ဦးသန့်၏ဇာတိကိုဖော်ပြပါ။",
+        o: ["ပန်းတနော်", "မြိတ်", "ညောင်လေးပင်"],
+        a: 0
+    },
+    {
+        q: "မြန်မာနိုင်ငံတော်သီချင်းကို မည်သူက ရေးစပ်စီကုံးခဲ့သနည်း။",
+        o: ["ဝိုင်အမ်ဘီဆရာတင်", "သခင်ဘသောင်း", "ဝိုင်အမ်ဘီဆရာမြ"],
+        a: 0
+    },
+     {
+        q: "မြန်မာပြက္ခဒိန်ကို စတင်တီထွင်ခဲ့သူမှာ မည်သူနည်း။",
+        o: ["ကနောင်မင်းသား", "နတ်ရှင်နောင်", "မင်းမောင်"],
+        a: 2
+    },
+    {
+        q: "အပြည်ပြည်ဆိုင်ရာဒီမိုကရေစီနေ့ကို ဖော်ပြပါ။",
+        o: ["စက်တင်ဘာ၁၃ရက်", "စက်တင်ဘာ၁၄ရက်", "စက်တင်ဘာ၁၅ရက်"],
+        a: 2
+    },
+     {
+        q: "ဆရာဇော်ဂျီ၏ သင်သေသွားသော်ကဗျာသည် မည်သည့်မဂ္ဂဇင်းတွင် ပါဝင်ခဲ့သနည်း။",
+        o: ["ငွေတာရီ", "အိုးဝေ", "သွေးသောက်"],
+        a: 1
+    },
+    {
+        q: "အရှေ့ကိုလျှောက်ပါလို့ အစချီသီချင်းကို စတင်သီဆိုခဲ့သူမှာ မည်သူနည်း။",
+        o: ["ရွှေမန်းတင်မောင်", "ဦးဖိုးစိန်", "စိန်ဗေဒါ"],
+        a: 2
+    },
+    {
+        q: "‌‌‌ဒေါ်ဦးဇွန်း တည်ထောင်ခဲ့သော ဘိုးဘွားရိပ်သာ မည်မျှရှိသနည်း။",
+        o: ["၅", "၆", "၇"],
+        a: 0
+    },
+    {
+        q: "‌‌‌ပထမဦးဆုံးသော အမျိုးသားကျောင်း၏ ပထမဆုံးကျောင်းအုပ်ကို ဖော်ပြပါ။",
+        o: ["ဦးဖိုးကျား", "ဦးဖိုးလတ်", "ဦးဖိုးလှ"],
+        a: 1
+    },
+    {
+        q: "‌‌ရန်ကုန်ပညာရေးတက္ကသိုလ်၏ ပထမဦးဆုံးပါမောက္ခချုပ် ဒုတိယဗိုလ်မှူးကြီးအမည်မှာ မည်သူနည်း။",
+        o: ["ဦးစံမြင့်", "ဦးမြင့်စံ", "ဦးမြင့်မောင်"],
+        a: 0
+    },
+    {
+        q: "‌‌မြန်မာနိုင်ငံသည် မည်သည့်ခုနှစ်တွင် အာဆီယံအဖွဲ့ဝင်နိုင်ငံဖြစ်ခဲ့သနည်း။",
+        o: ["၁၉၉၆", "၁၉၉၇", "၁၉၉၈"],
+        a: 1
+    },
+    {
+        q: "‌‌သေနင်္ဂဗျူဟာဘွဲ့ရေးသားစပ်ဆိုခဲ့သူမှာ မည်သူနည်း။",
+        o: ["နတ်ရှင်နောင်", "ကနောင်မင်းသား", "လက်ဝဲသုန္ဒရ"],
+        a: 2
+    },
+    {
+        q: "‌‌မြန်မာပြည်တွင် ပထမဆုံးသတင်းစာကို မည်သည့်မြို့တွင် ထုတ်ခဲ့သနည်း။",
+        o: ["ရန်ကုန်", "ပဲခူး", "မော်လမြိုင်"],
+        a: 2
+    },
+    {
+        q: "‌‌စစ်ကိုင်းမင်းဆက်ကိုတည်ထောင်ခဲ့သည့် အသင်္ခယာစောယွန်း၏ ကြင်ရာတော်မှာ မည်သူနည်း။",
+        o: ["စောမို", "စောနှောင်း", "ခင်နှောင်း"],
+        a: 1
+    },
+    {
+        q: "‌မြန်မာ့ပထမဆုံး ခေတ်ဆန်း ကဗျာဆရာကို ဖော်ပြပါ။",
+        o: ["ဇော်ဂျီ", "မင်းသုဝဏ်", "မင်းယုဝေ"],
+        a: 0
+    },
+    {
+        q: "‌‌မြန်မာနိုင်ငံ၏ ပထမဆုံးကွန်ပျူတာတက္ကသိုလ် ပါမောက္ခချုပ်မှာ မည်သူနည်း။",
+        o: ["ဒေါက်တာတင်မောင်", "ဒေါက်တာကျော်သိန်း", "ဒေါက်တာပိုက်တင်"],
+        a: 0
+    },
+     {
+        q: "‌‌မြန်မာ့ပထမဆုံး စက်ရုပ်တီထွင်သူကို ဖော်ပြပါ။",
+        o: ["ဦးကြည်မောင်", "ဦးမောင်ကြည်", "ဦးကြည်"],
+        a: 2
+    },
+    {
+        q: "‌‌လေးကျွန်းစကြာရပ်တော်မူမြတ်စွာဘုရားကြီးတွင် အထပ်မည်မျှရှိသနည်း။",
+        o: ["၃၀", "၃၁", "၂၇"],
+        a: 1
+    },
+     {
+        q: "‌‌မြန်မာနိုင်ငံ၏ ပထမဆုံးဝန်ကြီးချုပ်မှာ မည်သူနည်း။",
+        o: ["ဦးသန့်", "ဦးနု", "ဦးနေဝင်း"],
+        a: 1
+    },
+    {
+        q: "‌‌BIA ၏ အဓိပ္ပာယ်အပြည့်အစုံကို ရွေးပါ။ ",
+        o: ["Burma Independence Army", "Burma Independence Association", "Burmese Independence Association"],
+        a: 0
+    },
+    {
+        q: "‌‌ပင်လုံသည်ရှမ်းဘာသာစကားပန်လုံမှဆင်းသက်လာပြီးမြန်မာလိုအဓိပ္ပာယ်ကိုရွေးပါ။",
+        o: ["တောင်တန်း", "လွင်ပြင်ကြီး", "ချိုင့်ဝှမ်း"],
+        a: 1
+    },
+     {
+        q: "‌‌ဗမာ့ထွက်ရပ်ဂိုဏ်း၏ ဥက္ကဌအမည်ကို ဖော်ပြပါ။",
+        o: ["ဒေါက်တာဘမော်", "သခင်အောင်ဆန်း", "သခင်မြ"],
+        a: 0
+    },
+    ]
+};
+
+let currentCategory, currentQuestions, index, score, time, timer;
+
+function startGame(cat) {
+
+     document.getElementById("resultScreen").classList.add("hidden");
+    document.getElementById("categoryScreen").classList.add("hidden");
+    document.getElementById("quizScreen").classList.remove("hidden");
+
+    currentCategory = cat;
+
+    const shuffled = [...questions[cat]].sort(() => Math.random() - 0.5);
+    currentQuestions = shuffled.slice(0, 5);
+
+    index = 0;
+    score = 0;
+
+    // Set topic name
+    document.getElementById("topicTitle").innerText =
+        cat === "general" ? "📚 မြန်မာ့သမိုင်း" :
+        cat === "science" ? "🌍 မြန်မာ့ပထဝီဝင်" :
+        "💻 အထွေထွေဗဟုသုတ";
+
+    document.getElementById("categoryScreen").classList.add("hidden");
+    document.getElementById("quizScreen").classList.remove("hidden");
+    document.getElementById("cancelBtn").classList.remove("hidden");
+    loadQuestion();
+}
+
+
+
+function loadQuestion() {
+    if (index >= currentQuestions.length) return showResult();
+
+    answered = false;
+    timeUp = false;
+
+    document.getElementById("statusBoard").innerText =
+        "မေးခွန်း " + (index + 1) + " / 5";
+
+    const q = currentQuestions[index];
+    document.getElementById("question").innerText = q.q;
+
+    q.o.forEach((opt, i) => {
+        const btn = document.getElementById("opt" + i);
+        btn.innerText = opt;
+        btn.disabled = false;
+        btn.style.background = "#48cfad";
+    });
+
+    document.getElementById("feedback").innerText = "";
+
+    startTimer();
+}
+
+
+
+
+
+function startTimer() {
+    clearInterval(timer);
+    time = 30;
+    document.getElementById("time").innerText = time;
+    document.getElementById("tickSound").play();
+
+    timer = setInterval(() => {
+        time--;
+        document.getElementById("time").innerText = time;
+
+        if (time === 0) {
+            clearInterval(timer);
+            document.getElementById("tickSound").pause();
+
+            timeUp = true;
+
+            // Show message below options
+            document.getElementById("feedback").innerHTML =
+                "⏰ <b>အချိန်ပြည့်ပါပြီ။ </b> အဖြေတစ်ခုကို‌ရွေးပါ။";
+
+        }
+    }, 1000);
+}
+
+
+
+function checkAnswer(selected) {
+    if (answered) return;
+
+    answered = true;
+    clearInterval(timer);
+    document.getElementById("tickSound").pause();
+
+    const q = currentQuestions[index];
+    const feedback = document.getElementById("feedback");
+
+    for (let i = 0; i < 3; i++) {
+        document.getElementById("opt" + i).disabled = true;
+    }
+
+    if (selected === q.a) {
+        score++;
+        document.getElementById("correctSound").play();
+        feedback.innerHTML = "✅ <b>အဖြေမှန်ပါတယ်</b>";
+        document.getElementById("opt" + selected).style.background = "#2ecc71";
+    } else {
+         document.getElementById("wrongSound").play();  // play wrong answer sound
+        feedback.innerHTML =
+            `❌ <b>အဖြေမှားပါတယ်</b><br>✔ အဖြေမှန်ကတော့: <b>${q.o[q.a]} ဖြစ်ပါတယ်</b>`;
+        document.getElementById("opt" + selected).style.background = "#e74c3c";
+        document.getElementById("opt" + q.a).style.background = "#2ecc71";
+    }
+
+    setTimeout(() => {
+        index++;
+        loadQuestion();
+    }, 4000);
+}
+
+
+
+function showResult() {
+    document.getElementById("quizScreen").classList.add("hidden");
+    document.getElementById("resultScreen").classList.remove("hidden");
+    document.getElementById("cancelBtn").classList.remove("hidden");
+
+    let message = "";
+
+    if (score === 5) {
+        message = "🎉 အဖြေအားလုံးမှန်ကန်သည့်အတွက် ဂုဏ်ယူပါတယ်။";
+    } 
+    else if (score === 3 || score === 4) {
+        message = "🌟 တော်ပါတယ်။နောက်တစ်ခါဆိုအမှတ်ပြည့်ယူမယ်နော်။";
+    } 
+    else {
+        message = "😔 စိတ်မကောင်းပါဘူး။အမှတ်ပိုရအောင် နောက်ထပ်ဖြေကြည့်ပါ။";
+    }
+
+    document.getElementById("scoreText").innerHTML =
+        `${score} / 5 <br><br> ${message}`;
+}
+
+
+function playAgain() {
+    startGame(currentCategory);
+}
+
+function goCategory() {
+    document.getElementById("resultScreen").classList.add("hidden");
+    document.getElementById("categoryScreen").classList.remove("hidden");
+    document.getElementById("cancelBtn").classList.add("hidden");
+}
+
+function cancelGame() {
+    location.reload();
+}
+</script>
+
+</body>
+</html>
